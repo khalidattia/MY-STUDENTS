@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <meta name="description" content="نظام شامل لإدارة الطلاب والدفعات والساعات">
+    <title>نظام إدارة الطلاب</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- خطوط عربية من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <!-- خط Tajawal - سميك وواضح -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- خط Cairo - بديل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- خط Almarai - بديل -->
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            /* جرب أحد هذه الخطوط: */
+            font-family: 'Tajawal', 'Cairo', 'Almarai', Arial, sans-serif;
+            font-weight: 700;  /* وزن سميك */
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* صفحة تسجيل الدخول */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #90caf9;
+        }
+
+        .info-box strong {
+            display: block;
+            color: #1976d2;
+            margin-bottom: 10px;
+        }
+
+        .info-box div {
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .info-box code {
+            background: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            color: #d32f2f;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .msg {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .msg.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .msg.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* الصفحة الرئيسية */
+        #mainScreen {
+            display: none;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+        
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 18px 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 60px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card .icon {
+            font-size: 1.8em;
+        }
+
+        .card .title {
+            font-size: 0.95em;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* النوافذ المنبثقة */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .overlay.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .popup {
+            background: white;
+            padding: 20px;
+            border-radius: 0;
+            width: 100%;
+            height: 100vh;
+            max-width: 100%;
+            max-height: 100vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch; /* تمرير سلس على iOS */
+        }
+
+        .popup h3 {
+            color: #667eea;
+            text-align: center;
+            padding: 15px;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background: white;
+            margin-top: 0;
+            z-index: 1;
+        }
+        
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .badge.paid {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge.unpaid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة تسجيل الدخول -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <div class="logo">🎓</div>
+            <h2 id="loginTitle">نظام إدارة الطلاب</h2>
+
+            <div id="loginMsg"></div>
+            
+            <!-- نموذج تسجيل الدخول -->
+            <div id="loginForm">
+                <input type="text" id="user" placeholder="اسم المستخدم">
+                <input type="password" id="pass" placeholder="الرقم السري">
+                
+                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                    <input type="checkbox" id="rememberMe" style="width: auto; margin-left: 8px; cursor: pointer;">
+                    <label for="rememberMe" style="margin: 0; font-weight: normal; cursor: pointer; user-select: none;">تذكرني</label>
+                </div>
+                
+                <button type="button" onclick="login(); return false;">دخول</button>
+            </div>
+
+            <!-- نموذج التسجيل الجديد -->
+            <div id="registerForm" style="display: none;">
+                <input type="text" id="regName" placeholder="الاسم الكامل *">
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني *">
+                <input type="text" id="regUsername" placeholder="اسم المستخدم *">
+                <input type="password" id="regPass" placeholder="كلمة المرور (6 أحرف على الأقل) *">
+                <input type="password" id="regPassConfirm" placeholder="تأكيد كلمة المرور *">
+                <button type="button" onclick="register(); return false;">إنشاء حساب جديد</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 15px; font-size: 0.9em;">
+                <span id="switchText">ليس لديك حساب؟</span>
+                <a href="javascript:void(0);" onclick="toggleForm();" style="color: #667eea; font-weight: bold; text-decoration: none;" id="switchLink">إنشاء حساب</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- الشاشة الرئيسية -->
+    <div id="mainScreen">
+        <div class="container">
+            <div class="header">
+                <h1 style="font-size: 1.5em;">🎓 نظام إدارة الطلاب</h1>
+                <p style="margin: 0;">مرحباً، <span id="userName"></span></p>
+                </div>
+            </div>
+
+            <div class="cards">
+                <div class="card" onclick="showAdd()">
+                    <div class="icon">➕</div>
+                    <div class="title">إضافة طالب</div>
+                </div>
+
+                <div class="card" onclick="showPay()">
+                    <div class="icon">💰</div>
+                    <div class="title">تسجيل دفعة</div>
+                </div>
+
+                <div class="card" onclick="showHours()">
+                    <div class="icon">⏱️</div>
+                    <div class="title">تسجيل ساعات</div>
+                </div>
+
+                <div class="card" onclick="showQuery()">
+                    <div class="icon">📊</div>
+                    <div class="title">الاستعلام</div>
+                </div>
+
+                <div class="card" onclick="showSync()">
+                    <div class="icon">🔄</div>
+                    <div class="title">المزامنة</div>
+                </div>
+            </div>
+            
+            <!-- زر الخروج في النهاية -->
+            <div style="text-align: center; margin-top: 30px; padding: 20px 0; border-top: 2px solid #f0f0f0;">
+                <button onclick="logout()" style="padding: 12px 30px; font-size: 0.95em; background: #ef4444; color: white; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    🚪 تسجيل الخروج
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المزامنة -->
+    <div id="syncOverlay" class="overlay">
+        <div class="popup">
+            <h3>
+                <span>🔄 نسخ احتياطي للبيانات</span>
+
+            </h3>
+            <div id="syncMsg"></div>
+            
+            <div style="margin-bottom: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+                <p style="margin: 0 0 10px 0; font-size: 0.9em; color: #1976d2;">
+                    <strong>💾 النسخ الاحتياطي:</strong>
+                </p>
+                <ul style="margin: 0; padding-right: 20px; font-size: 0.85em; color: #1565c0;">
+                    <li>تصدير: حفظ نسخة من البيانات على جهازك</li>
+                    <li>استيراد: استعادة البيانات من نسخة سابقة</li>
+                    <li>الملفات آمنة ويمكن رفعها لأي مكان</li>
+                </ul>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <button onclick="quickExport()" style="flex: 1; background: #10b981; font-size: 1.1em; padding: 15px;">
+                    📤 تصدير البيانات
+                </button>
+                <button onclick="quickImport()" style="flex: 1; background: #3b82f6; font-size: 1.1em; padding: 15px;">
+                    📥 استيراد البيانات
+                </button>
+            </div>
+            
+            <div style="padding: 12px; background: #fff3cd; border-radius: 5px; font-size: 0.85em;">
+                <strong>💡 نصيحة:</strong> احفظ نسخة احتياطية أسبوعياً لحماية بياناتك
+            </div>
+            
+            <div style="margin-top: 15px; padding: 10px; background: #ffebee; border-radius: 5px; font-size: 0.85em;">
+                <strong>⚠️ تنبيه:</strong> الاستيراد سيستبدل جميع البيانات الحالية!
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة طالب -->
+    <div id="addOverlay" class="overlay">
+        <div class="popup">
+            <h3>
+                <span>➕ إضافة طالب جديد</span>
+
+            </h3>
+            <div id="addMsg"></div>
+            
+            <label>اسم الطالب *</label>
+            <input type="text" id="stuName">
+            
+            <label>المرحلة *</label>
+            <select id="stuGrade">
+                <option value="">اختر المرحلة</option>
+                <option value="عاشر">عاشر</option>
+                <option value="حادي عشر">حادي عشر</option>
+                <option value="ثاني عشر">ثاني عشر</option>
+            </select>
+            
+            <label>المنطقة</label>
+            <input type="text" id="stuArea">
+            
+            <label>موعد الحصة (اختياري)</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                    <label style="font-size: 0.9em; margin-bottom: 5px;">اليوم</label>
+                    <select id="stuDay">
+                        <option value="">اختر اليوم</option>
+                        <option value="السبت">السبت</option>
+                        <option value="الأحد">الأحد</option>
+                        <option value="الإثنين">الإثنين</option>
+                        <option value="الثلاثاء">الثلاثاء</option>
+                        <option value="الأربعاء">الأربعاء</option>
+                        <option value="الخميس">الخميس</option>
+                        <option value="الجمعة">الجمعة</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size: 0.9em; margin-bottom: 5px;">الساعة</label>
+                    <input type="time" id="stuTime" style="padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em;">
+                </div>
+            </div>
+            
+            <label>نوع الحساب *</label>
+            <select id="stuType" onchange="toggleAmount()">
+                <option value="">اختر النوع</option>
+                <option value="منهج">منهج</option>
+                <option value="ساعات">ساعات</option>
+            </select>
+            
+            <div id="amountDiv" style="display:none;">
+                <label>المبلغ الإجمالي (KD)</label>
+                <input type="number" step="0.001" id="stuAmount">
+            </div>
+            
+            <button onclick="addStudent()">حفظ</button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل دفعة -->
+    <div id="payOverlay" class="overlay">
+        <div class="popup">
+            <h3>
+                <span>💰 تسجيل دفعة</span>
+
+            </h3>
+            <div id="payMsg"></div>
+            
+            <label>اسم الطالب *</label>
+            <input type="text" id="payName" list="stuList">
+            <datalist id="stuList"></datalist>
+            
+            <label>المبلغ (KD) *</label>
+            <input type="number" step="0.001" id="payAmount">
+            
+            <button onclick="addPayment()">تسجيل الدفعة</button>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل ساعات -->
+    <div id="hoursOverlay" class="overlay">
+        <div class="popup">
+            <h3>
+                <span>⏱️ تسجيل ساعات</span>
+
+            </h3>
+            <div id="hoursMsg"></div>
+            
+            <label>اسم الطالب *</label>
+            <input type="text" id="hoursName" list="hoursList">
+            <datalist id="hoursList"></datalist>
+            
+            <label>اليوم *</label>
+            <select id="hoursDay">
+                <option value="">اختر اليوم</option>
+                <option value="السبت">السبت</option>
+                <option value="الأحد">الأحد</option>
+                <option value="الإثنين">الإثنين</option>
+                <option value="الثلاثاء">الثلاثاء</option>
+                <option value="الأربعاء">الأربعاء</option>
+                <option value="الخميس">الخميس</option>
+                <option value="الجمعة">الجمعة</option>
+            </select>
+            
+            <label>تاريخ الحصة *</label>
+            <input type="date" id="hoursDate">
+            
+            <label>مدة الحصة *</label>
+            <div style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label style="font-size: 0.9em;">الساعات</label>
+                    <input type="number" id="hoursHours" min="0" max="5" value="1" style="text-align: center;">
+                </div>
+                <div style="flex: 1;">
+                    <label style="font-size: 0.9em;">الدقائق</label>
+                    <input type="number" id="hoursMinutes" min="0" max="59" step="15" value="0" style="text-align: center;">
+                </div>
+            </div>
+            
+            <label>سعر الساعة (KD) *</label>
+            <input type="number" id="hourPrice" min="0" step="0.001" value="15.000" style="text-align: center;">
+            
+            <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 5px; text-align: center;">
+                <strong>المجموع:</strong> <span id="totalHoursDisplay">1.00</span> ساعة
+                (<span id="totalCostDisplay">15.000</span> KD)
+            </div>
+            
+            <button onclick="addHours()">تسجيل الساعات</button>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل بيانات الطالب -->
+    <div id="editOverlay" class="overlay">
+        <div class="popup">
+            <h3>
+                <span>✏️ تعديل بيانات الطالب</span>
+
+            </h3>
+            <div id="editMsg"></div>
+            
+            <input type="hidden" id="editIndex">
+            
+            <label>اسم الطالب *</label>
+            <input type="text" id="editName">
+            
+            <label>المرحلة *</label>
+            <select id="editGrade">
+                <option value="">اختر المرحلة</option>
+                <option value="عاشر">عاشر</option>
+                <option value="حادي عشر">حادي عشر</option>
+                <option value="ثاني عشر">ثاني عشر</option>
+            </select>
+            
+            <label>اليوم الدراسي</label>
+            <select id="editDay">
+                <option value="">غير محدد</option>
+                <option value="السبت">السبت</option>
+                <option value="الأحد">الأحد</option>
+                <option value="الإثنين">الإثنين</option>
+                <option value="الثلاثاء">الثلاثاء</option>
+                <option value="الأربعاء">الأربعاء</option>
+                <option value="الخميس">الخميس</option>
+                <option value="الجمعة">الجمعة</option>
+            </select>
+            
+            <label>وقت الحصة</label>
+            <input type="time" id="editTime" style="padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em;">
+            
+            <label>المنطقة</label>
+            <input type="text" id="editArea">
+            
+            <label>نوع الحساب *</label>
+            <select id="editType" onchange="toggleEditAmount()">
+                <option value="">اختر النوع</option>
+                <option value="منهج">منهج</option>
+                <option value="ساعات">ساعات</option>
+            </select>
+            
+            <div id="editAmountDiv" style="display:none;">
+                <label>المبلغ الإجمالي (KD)</label>
+                <input type="number" step="0.001" id="editAmount">
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button onclick="updateStudent()" style="flex: 1;">💾 حفظ التعديلات</button>
+                <button onclick="deleteStudent()" style="flex: 1; background: #dc2626;">🗑️ حذف الطالب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الاستعلام -->
+    <div id="queryOverlay" class="overlay">
+        <div class="popup">
+            <h3>
+                <span>📊 استعلام عن الطلاب</span>
+            </h3>
+            
+            <!-- قائمة التصفية حسب اليوم -->
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #667eea;">🗓️ التصفية حسب اليوم:</label>
+                <select id="dayFilter" onchange="filterByDayDropdown()" style="padding: 10px; font-size: 1em; border: 2px solid #667eea; border-radius: 8px;">
+                    <option value="">جميع الأيام</option>
+                    <option value="السبت">السبت</option>
+                    <option value="الأحد">الأحد</option>
+                    <option value="الإثنين">الإثنين</option>
+                    <option value="الثلاثاء">الثلاثاء</option>
+                    <option value="الأربعاء">الأربعاء</option>
+                    <option value="الخميس">الخميس</option>
+                    <option value="الجمعة">الجمعة</option>
+                    <option value="بدون">بدون يوم محدد</option>
+                </select>
+            </div>
+            
+            <!-- أزرار الفرز -->
+            <div style="display: flex; gap: 4px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center;">
+                <button onclick="filterByGrade('الكل')" style="width: auto; padding: 4px 8px; font-size: 0.7em; background: #f5f5f5; color: #333; white-space: nowrap;">الكل</button>
+                <button onclick="filterByGrade('عاشر')" style="width: auto; padding: 4px 8px; font-size: 0.7em; background: #f5f5f5; color: #333; white-space: nowrap;">عاشر</button>
+                <button onclick="filterByGrade('حادي عشر')" style="width: auto; padding: 4px 8px; font-size: 0.7em; background: #f5f5f5; color: #333; white-space: nowrap;">حادي عشر</button>
+                <button onclick="filterByGrade('ثاني عشر')" style="width: auto; padding: 4px 8px; font-size: 0.7em; background: #f5f5f5; color: #333; white-space: nowrap;">ثاني عشر</button>
+                <button onclick="filterByStatus('مدفوع')" style="width: auto; padding: 4px 8px; font-size: 0.7em; background: #10b981; color: white; white-space: nowrap;">✓ مدفوع</button>
+                <button onclick="filterByStatus('باقي')" style="width: auto; padding: 4px 8px; font-size: 0.7em; background: #f59e0b; color: white; white-space: nowrap;">◷ باقي</button>
+            </div>
+            
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('name')" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">الاسم ⇅</th>
+                            <th onclick="sortTable('grade')" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">المرحلة ⇅</th>
+                            <th onclick="sortByDay()" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">اليوم ⇅</th>
+                            <th style="font-size: 0.85em; white-space: nowrap;">الساعة</th>
+                            <th onclick="sortTable('area')" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">المنطقة ⇅</th>
+                            <th onclick="sortTable('total')" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">الإجمالي ⇅</th>
+                            <th onclick="sortTable('paid')" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">المدفوع ⇅</th>
+                            <th onclick="sortTable('remaining')" style="cursor: pointer; font-size: 0.85em; white-space: nowrap;">الباقي ⇅</th>
+                            <th style="font-size: 0.85em; white-space: nowrap;">الحالة</th>
+                            <th style="font-size: 0.85em; white-space: nowrap;">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="queryTable">
+                        <tr><td colspan="10">لا توجد بيانات</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // المتغيرات
+        let currentUser = '';
+        let students = [];
+
+        // تسجيل الدخول
+        // تسجيل الدخول
+        function login() {
+            const user = document.getElementById('user').value.trim();
+            const pass = document.getElementById('pass').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            console.log('محاولة تسجيل دخول:', user);
+
+            // التحقق من المستخدم الافتراضي
+            if (user === 'khalid' && pass === '2591983') {
+                console.log('نجح تسجيل الدخول - المستخدم الافتراضي');
+                currentUser = user;
+                
+                // حفظ بيانات الدخول إذا اختار "تذكرني"
+                if (rememberMe) {
+                    localStorage.setItem('rememberedUser', user);
+                    localStorage.setItem('rememberedPass', pass);
+                    localStorage.setItem('rememberedName', 'أ. ' + user);
+                } else {
+                    localStorage.removeItem('rememberedUser');
+                    localStorage.removeItem('rememberedPass');
+                    localStorage.removeItem('rememberedName');
+                }
+                
+                document.getElementById('userName').textContent = 'أ. ' + user;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+                loadStudents();
+                return;
+            }
+
+            // التحقق من المستخدمين المسجلين
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            const foundUser = users.find(u => u.username === user && u.password === pass);
+
+            if (foundUser) {
+                console.log('نجح تسجيل الدخول:', user);
+                currentUser = user;
+                
+                // حفظ بيانات الدخول إذا اختار "تذكرني"
+                if (rememberMe) {
+                    localStorage.setItem('rememberedUser', user);
+                    localStorage.setItem('rememberedPass', pass);
+                    localStorage.setItem('rememberedName', foundUser.name);
+                } else {
+                    localStorage.removeItem('rememberedUser');
+                    localStorage.removeItem('rememberedPass');
+                    localStorage.removeItem('rememberedName');
+                }
+                
+                document.getElementById('userName').textContent = foundUser.name;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+                loadStudents();
+            } else {
+                console.log('فشل تسجيل الدخول');
+                showMsg('loginMsg', '❌ اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+            }
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                // لا نحذف rememberedUser للسماح بالدخول التلقائي في المرة القادمة
+                currentUser = '';
+                students = [];
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('mainScreen').style.display = 'none';
+                document.getElementById('loginMsg').innerHTML = '';
+                console.log('تم تسجيل الخروج');
+            }
+        }
+
+        // التبديل بين نموذج الدخول والتسجيل
+        function toggleForm() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const loginTitle = document.getElementById('loginTitle');
+            const switchText = document.getElementById('switchText');
+            const switchLink = document.getElementById('switchLink');
+
+            if (loginForm.style.display === 'none') {
+                // العودة لنموذج تسجيل الدخول
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                loginTitle.textContent = 'نظام إدارة الطلاب';
+                switchText.textContent = 'ليس لديك حساب؟';
+                switchLink.textContent = 'إنشاء حساب';
+            } else {
+                // الانتقال لنموذج التسجيل
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                loginTitle.textContent = 'إنشاء حساب جديد';
+                switchText.textContent = 'لديك حساب؟';
+                switchLink.textContent = 'تسجيل الدخول';
+            }
+            
+            // مسح الرسائل
+            document.getElementById('loginMsg').innerHTML = '';
+        }
+
+        // تسجيل مستخدم جديد
+        function register() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPass').value;
+            const confirmPass = document.getElementById('regPassConfirm').value;
+
+            // التحقق من الحقول
+            if (!name || !email || !username || !password || !confirmPass) {
+                showMsg('loginMsg', '❌ الرجاء ملء جميع الحقول', 'error');
+                return;
+            }
+
+            // التحقق من صحة الإيميل
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showMsg('loginMsg', '❌ البريد الإلكتروني غير صحيح', 'error');
+                return;
+            }
+
+            // التحقق من طول اسم المستخدم
+            if (username.length < 3) {
+                showMsg('loginMsg', '❌ اسم المستخدم يجب أن يكون 3 أحرف على الأقل', 'error');
+                return;
+            }
+
+            // التحقق من طول كلمة المرور
+            if (password.length < 6) {
+                showMsg('loginMsg', '❌ كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+                return;
+            }
+
+            // التحقق من تطابق كلمة المرور
+            if (password !== confirmPass) {
+                showMsg('loginMsg', '❌ كلمتا المرور غير متطابقتين', 'error');
+                return;
+            }
+
+            // التحقق من عدم تكرار اسم المستخدم أو الإيميل
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            
+            if (users.find(u => u.username === username)) {
+                showMsg('loginMsg', '❌ اسم المستخدم موجود مسبقاً', 'error');
+                return;
+            }
+
+            if (users.find(u => u.email === email)) {
+                showMsg('loginMsg', '❌ البريد الإلكتروني مسجل مسبقاً', 'error');
+                return;
+            }
+
+            // حفظ المستخدم الجديد
+            users.push({
+                name: name,
+                email: email,
+                username: username,
+                password: password,
+                createdAt: new Date().toISOString()
+            });
+
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+            
+            showMsg('loginMsg', '✅ تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول', 'success');
+            
+            // مسح الحقول
+            document.getElementById('regName').value = '';
+            document.getElementById('regEmail').value = '';
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPass').value = '';
+            document.getElementById('regPassConfirm').value = '';
+
+            // العودة لنموذج تسجيل الدخول بعد ثانيتين
+            setTimeout(() => {
+                toggleForm();
+                // ملء اسم المستخدم تلقائياً
+                document.getElementById('user').value = username;
+                document.getElementById('pass').focus();
+            }, 2000);
+        }
+
+        // عرض رسالة
+        function showMsg(id, text, type) {
+            const el = document.getElementById(id);
+            el.innerHTML = `<div class="msg ${type}">${text}</div>`;
+            setTimeout(() => el.innerHTML = '', 3000);
+        }
+
+        // تحميل الطلاب
+        function loadStudents() {
+            const data = localStorage.getItem('students_' + currentUser);
+            students = data ? JSON.parse(data) : [];
+            console.log('الطلاب المحملون:', students);
+        }
+
+        // حفظ الطلاب
+        function saveStudents() {
+            localStorage.setItem('students_' + currentUser, JSON.stringify(students));
+            console.log('تم حفظ الطلاب:', students);
+        }
+
+        // عرض نافذة الإضافة
+        function showAdd() {
+            document.getElementById('addOverlay').classList.add('show');
+        }
+
+        // تبديل حقل المبلغ
+        function toggleAmount() {
+            const type = document.getElementById('stuType').value;
+            document.getElementById('amountDiv').style.display = type === 'منهج' ? 'block' : 'none';
+        }
+
+        // إضافة طالب
+        function addStudent() {
+            const name = document.getElementById('stuName').value.trim();
+            const grade = document.getElementById('stuGrade').value;
+            const area = document.getElementById('stuArea').value.trim();
+            const day = document.getElementById('stuDay').value;
+            const time = document.getElementById('stuTime').value;
+            const type = document.getElementById('stuType').value;
+            const amount = parseFloat(document.getElementById('stuAmount').value || 0);
+
+            if (!name || !grade || !type) {
+                showMsg('addMsg', '❌ املأ جميع الحقول المطلوبة', 'error');
+                return;
+            }
+
+            if (students.find(s => s.name === name)) {
+                showMsg('addMsg', '❌ الطالب موجود مسبقاً', 'error');
+                return;
+            }
+
+            students.push({
+                name: name,
+                grade: grade,
+                area: area,
+                type: type,
+                day: day || '', // اليوم الدراسي (اختياري)
+                time: time || '', // وقت الحصة (اختياري)
+                hourPrice: 15, // سعر الساعة الافتراضي
+                total: amount,
+                hours: 0,
+                paid: 0,
+                remaining: amount
+            });
+
+            saveStudents();
+            showMsg('addMsg', '✅ تم إضافة الطالب بنجاح', 'success');
+            
+            document.getElementById('stuName').value = '';
+            document.getElementById('stuGrade').value = '';
+            document.getElementById('stuArea').value = '';
+            document.getElementById('stuDay').value = '';
+            document.getElementById('stuTime').value = '';
+            document.getElementById('stuType').value = '';
+            document.getElementById('stuAmount').value = '';
+            
+            setTimeout(() => {
+                document.getElementById('addOverlay').classList.remove('show');
+            }, 1000);
+        }
+
+        // عرض نافذة الدفع
+        function showPay() {
+            const list = document.getElementById('stuList');
+            list.innerHTML = students.map(s => `<option value="${s.name}">`).join('');
+            document.getElementById('payOverlay').classList.add('show');
+        }
+
+        // تسجيل دفعة
+        function addPayment() {
+            const name = document.getElementById('payName').value.trim();
+            const amount = parseFloat(document.getElementById('payAmount').value);
+
+            if (!name || !amount) {
+                showMsg('payMsg', '❌ املأ جميع الحقول', 'error');
+                return;
+            }
+
+            const student = students.find(s => s.name === name);
+            if (!student) {
+                showMsg('payMsg', '❌ الطالب غير موجود', 'error');
+                return;
+            }
+
+            student.paid += amount;
+            student.remaining -= amount;
+            saveStudents();
+
+            showMsg('payMsg', '✅ تم تسجيل الدفعة بنجاح', 'success');
+            document.getElementById('payName').value = '';
+            document.getElementById('payAmount').value = '';
+            
+            setTimeout(() => {
+                document.getElementById('payOverlay').classList.remove('show');
+            }, 1000);
+        }
+
+        // عرض نافذة الساعات
+        function showHours() {
+            const hourStudents = students.filter(s => s.type === 'ساعات');
+            const list = document.getElementById('hoursList');
+            list.innerHTML = hourStudents.map(s => `<option value="${s.name}">`).join('');
+            
+            // تعيين التاريخ الحالي
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('hoursDate').value = today;
+            
+            // تعيين اليوم الحالي
+            const dayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const currentDay = dayNames[new Date().getDay()];
+            document.getElementById('hoursDay').value = currentDay;
+            
+            // إعادة تعيين القيم
+            document.getElementById('hoursHours').value = '1';
+            document.getElementById('hoursMinutes').value = '0';
+            document.getElementById('hourPrice').value = '15.000';
+            
+            // تعيين السعر المحفوظ عند اختيار الطالب
+            const nameInput = document.getElementById('hoursName');
+            nameInput.addEventListener('input', function() {
+                const student = students.find(s => s.name === this.value);
+                if (student && student.hourPrice) {
+                    document.getElementById('hourPrice').value = student.hourPrice.toFixed(3);
+                    updateHoursDisplay();
+                }
+            });
+            
+            updateHoursDisplay();
+            
+            document.getElementById('hoursOverlay').classList.add('show');
+        }
+
+        // تسجيل ساعات
+        function addHours() {
+            const name = document.getElementById('hoursName').value.trim();
+            const day = document.getElementById('hoursDay').value;
+            const hoursNum = parseInt(document.getElementById('hoursHours').value || 0);
+            const minutesNum = parseInt(document.getElementById('hoursMinutes').value || 0);
+            const price = parseFloat(document.getElementById('hourPrice').value || 15);
+
+            if (!name || !day) {
+                showMsg('hoursMsg', '❌ املأ جميع الحقول المطلوبة', 'error');
+                return;
+            }
+
+            const student = students.find(s => s.name === name);
+            if (!student) {
+                showMsg('hoursMsg', '❌ الطالب غير موجود', 'error');
+                return;
+            }
+
+            if (student.type !== 'ساعات') {
+                showMsg('hoursMsg', '❌ هذا الطالب ليس من نوع الساعات', 'error');
+                return;
+            }
+
+            // حساب الساعات الإجمالية (الساعات + الدقائق/60)
+            const totalHours = hoursNum + (minutesNum / 60);
+
+            student.hours += totalHours;
+            student.hourPrice = price; // حفظ سعر الساعة
+            student.total = student.hours * price;
+            student.remaining = student.total - student.paid;
+            student.day = day; // حفظ اليوم
+            saveStudents();
+
+            showMsg('hoursMsg', `✅ تم تسجيل ${totalHours.toFixed(2)} ساعة بنجاح (${price.toFixed(3)} KD/ساعة)`, 'success');
+            document.getElementById('hoursName').value = '';
+            document.getElementById('hoursDay').value = '';
+            document.getElementById('hoursHours').value = '1';
+            document.getElementById('hoursMinutes').value = '0';
+            document.getElementById('hourPrice').value = '15.000';
+            
+            setTimeout(() => {
+                document.getElementById('hoursOverlay').classList.remove('show');
+            }, 1000);
+        }
+
+        // تحديث عرض الساعات والتكلفة
+        function updateHoursDisplay() {
+            const hoursNum = parseInt(document.getElementById('hoursHours').value || 0);
+            const minutesNum = parseInt(document.getElementById('hoursMinutes').value || 0);
+            const price = parseFloat(document.getElementById('hourPrice').value || 15);
+            const totalHours = hoursNum + (minutesNum / 60);
+            const totalCost = totalHours * price;
+            
+            document.getElementById('totalHoursDisplay').textContent = totalHours.toFixed(2);
+            document.getElementById('totalCostDisplay').textContent = totalCost.toFixed(3);
+        }
+
+        // ربط تغيير القيم بتحديث العرض
+        document.getElementById('hoursHours').addEventListener('input', updateHoursDisplay);
+        document.getElementById('hoursMinutes').addEventListener('input', updateHoursDisplay);
+        document.getElementById('hourPrice').addEventListener('input', updateHoursDisplay);
+
+        // متغير للترتيب
+        let currentSortColumn = '';
+        let currentSortDirection = 'asc';
+        let displayedStudents = [];
+
+        // عرض الاستعلام
+        function showQuery() {
+            displayedStudents = [...students];
+            sortByDay(); // الترتيب الافتراضي حسب اليوم
+            document.getElementById('queryOverlay').classList.add('show');
+        }
+
+        // عرض الجدول
+        function renderTable() {
+            const table = document.getElementById('queryTable');
+            
+            if (displayedStudents.length === 0) {
+                table.innerHTML = '<tr><td colspan="10">لا توجد بيانات</td></tr>';
+            } else {
+                table.innerHTML = displayedStudents.map((s, index) => `
+                    <tr>
+                        <td>${s.name}</td>
+                        <td>${s.grade}</td>
+                        <td>${s.day || '-'}</td>
+                        <td>${s.time || '-'}</td>
+                        <td>${s.area || '-'}</td>
+                        <td>${s.total.toFixed(3)}</td>
+                        <td>${s.paid.toFixed(3)}</td>
+                        <td>${s.remaining.toFixed(3)}</td>
+                        <td>
+                            <span class="badge ${s.remaining <= 0 ? 'paid' : 'unpaid'}">
+                                ${s.remaining <= 0 ? '✓ مدفوع' : '◷ باقي'}
+                            </span>
+                        </td>
+                        <td>
+                            <button onclick="editStudent(${students.indexOf(s)})" style="padding: 5px 10px; font-size: 0.85em; cursor: pointer;">✏️ تعديل</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // ترتيب الجدول
+        function sortTable(column) {
+            if (currentSortColumn === column) {
+                currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSortColumn = column;
+                currentSortDirection = 'asc';
+            }
+
+            displayedStudents.sort((a, b) => {
+                let valA = a[column];
+                let valB = b[column];
+                
+                // معالجة القيم الرقمية
+                if (column === 'total' || column === 'paid' || column === 'remaining') {
+                    valA = parseFloat(valA) || 0;
+                    valB = parseFloat(valB) || 0;
+                }
+                
+                // معالجة الأيام بترتيب صحيح
+                if (column === 'day') {
+                    const dayOrder = {
+                        'السبت': 0,
+                        'الأحد': 1,
+                        'الإثنين': 2,
+                        'الثلاثاء': 3,
+                        'الأربعاء': 4,
+                        'الخميس': 5,
+                        'الجمعة': 6,
+                        '': 7 // الطلاب بدون يوم في النهاية
+                    };
+                    valA = dayOrder[valA] !== undefined ? dayOrder[valA] : 7;
+                    valB = dayOrder[valB] !== undefined ? dayOrder[valB] : 7;
+                } else if (typeof valA === 'string') {
+                    // معالجة القيم النصية الأخرى
+                    valA = valA.toLowerCase();
+                }
+                
+                if (typeof valB === 'string' && column !== 'day') {
+                    valB = valB.toLowerCase();
+                }
+                
+                if (currentSortDirection === 'asc') {
+                    return valA > valB ? 1 : valA < valB ? -1 : 0;
+                } else {
+                    return valA < valB ? 1 : valA > valB ? -1 : 0;
+                }
+            });
+
+            renderTable();
+        }
+
+        // ترتيب حسب اليوم (الضغط على كلمة اليوم)
+        function sortByDay() {
+            const dayOrder = {
+                'السبت': 0,
+                'الأحد': 1,
+                'الإثنين': 2,
+                'الثلاثاء': 3,
+                'الأربعاء': 4,
+                'الخميس': 5,
+                'الجمعة': 6,
+                '': 7 // الطلاب بدون يوم في النهاية
+            };
+            
+            displayedStudents.sort((a, b) => {
+                const dayA = dayOrder[a.day] !== undefined ? dayOrder[a.day] : 7;
+                const dayB = dayOrder[b.day] !== undefined ? dayOrder[b.day] : 7;
+                
+                if (dayA !== dayB) {
+                    return dayA - dayB;
+                }
+                
+                // إذا كان نفس اليوم، رتب حسب الساعة
+                const timeA = a.time || '99:99';
+                const timeB = b.time || '99:99';
+                return timeA.localeCompare(timeB);
+            });
+            
+            renderTable();
+        }
+
+        // ترتيب حسب الباقي (تنازلي)
+        function sortByRemaining() {
+            displayedStudents.sort((a, b) => {
+                return parseFloat(b.remaining) - parseFloat(a.remaining);
+            });
+            renderTable();
+        }
+
+        // فلترة حسب المرحلة
+        function filterByGrade(grade) {
+            if (grade === '' || grade === 'الكل') {
+                displayedStudents = [...students];
+            } else {
+                displayedStudents = students.filter(s => s.grade === grade);
+            }
+            renderTable();
+        }
+
+        // فلترة حسب الحالة (مدفوع / باقي)
+        function filterByStatus(status) {
+            if (status === 'مدفوع') {
+                displayedStudents = students.filter(s => s.remaining <= 0);
+            } else if (status === 'باقي') {
+                displayedStudents = students.filter(s => s.remaining > 0);
+            } else {
+                displayedStudents = [...students];
+            }
+            renderTable();
+        }
+
+        // التصفية حسب اليوم من القائمة المنسدلة
+        function filterByDayDropdown() {
+            const selectedDay = document.getElementById('dayFilter').value;
+            
+            if (selectedDay === '') {
+                // جميع الأيام
+                displayedStudents = [...students];
+            } else if (selectedDay === 'بدون') {
+                // الطلاب بدون يوم محدد
+                displayedStudents = students.filter(s => !s.day || s.day === '');
+            } else {
+                // يوم محدد
+                displayedStudents = students.filter(s => s.day === selectedDay);
+            }
+            
+            sortByDay(); // ترتيب النتائج حسب اليوم والساعة
+        }
+
+        // فتح نافذة التعديل
+        function editStudent(index) {
+            const student = students[index];
+            
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editName').value = student.name;
+            document.getElementById('editGrade').value = student.grade;
+            document.getElementById('editDay').value = student.day || '';
+            document.getElementById('editTime').value = student.time || '';
+            document.getElementById('editArea').value = student.area || '';
+            document.getElementById('editType').value = student.type;
+            
+            if (student.type === 'منهج') {
+                document.getElementById('editAmountDiv').style.display = 'block';
+                document.getElementById('editAmount').value = student.total;
+            } else {
+                document.getElementById('editAmountDiv').style.display = 'none';
+            }
+            
+            // إغلاق نافذة الاستعلام وإزالتها من المكدس
+            document.getElementById('queryOverlay').classList.remove('show');
+            const queryIndex = overlayStack.indexOf('queryOverlay');
+            if (queryIndex > -1) {
+                overlayStack.splice(queryIndex, 1);
+            }
+            
+            // فتح نافذة التعديل وإضافتها للمكدس
+            document.getElementById('editOverlay').classList.add('show');
+            trackOverlay('editOverlay');
+        }
+
+        // تبديل حقل المبلغ في التعديل
+        function toggleEditAmount() {
+            const type = document.getElementById('editType').value;
+            document.getElementById('editAmountDiv').style.display = type === 'منهج' ? 'block' : 'none';
+        }
+
+        // تحديث بيانات الطالب
+        function updateStudent() {
+            const index = parseInt(document.getElementById('editIndex').value);
+            const name = document.getElementById('editName').value.trim();
+            const grade = document.getElementById('editGrade').value;
+            const day = document.getElementById('editDay').value;
+            const time = document.getElementById('editTime').value;
+            const area = document.getElementById('editArea').value.trim();
+            const type = document.getElementById('editType').value;
+            const amount = parseFloat(document.getElementById('editAmount').value || 0);
+
+            if (!name || !grade || !type) {
+                showMsg('editMsg', '❌ املأ جميع الحقول المطلوبة', 'error');
+                return;
+            }
+
+            // التحقق من عدم تكرار الاسم
+            const existingStudent = students.find((s, i) => s.name === name && i !== index);
+            if (existingStudent) {
+                showMsg('editMsg', '❌ يوجد طالب آخر بنفس الاسم', 'error');
+                return;
+            }
+
+            const student = students[index];
+            student.name = name;
+            student.grade = grade;
+            student.day = day;
+            student.time = time;
+            student.area = area;
+            student.type = type;
+            
+            // تحديث المبلغ للنوع منهج فقط
+            if (type === 'منهج') {
+                const oldTotal = student.total;
+                student.total = amount;
+                student.remaining = student.remaining + (amount - oldTotal);
+            }
+
+            saveStudents();
+            showMsg('editMsg', '✅ تم تحديث البيانات بنجاح', 'success');
+            
+            setTimeout(() => {
+                // إزالة نافذة التعديل من المكدس
+                const editIndex = overlayStack.indexOf('editOverlay');
+                if (editIndex > -1) {
+                    overlayStack.splice(editIndex, 1);
+                }
+                document.getElementById('editOverlay').classList.remove('show');
+                showQuery();
+            }, 1000);
+        }
+
+        // حذف الطالب
+        function deleteStudent() {
+            if (!confirm('هل أنت متأكد من حذف هذا الطالب؟\nسيتم حذف جميع بياناته نهائياً!')) {
+                return;
+            }
+
+            const index = parseInt(document.getElementById('editIndex').value);
+            const studentName = students[index].name;
+            
+            students.splice(index, 1);
+            saveStudents();
+            
+            // إزالة نافذة التعديل من المكدس
+            const editIndex = overlayStack.indexOf('editOverlay');
+            if (editIndex > -1) {
+                overlayStack.splice(editIndex, 1);
+            }
+            document.getElementById('editOverlay').classList.remove('show');
+            showMsg('editMsg', `✅ تم حذف الطالب ${studentName}`, 'success');
+            showQuery();
+        }
+
+        // السماح بالدخول بضغط Enter
+        document.getElementById('pass').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        // السماح بالتسجيل بضغط Enter
+        document.getElementById('regPassConfirm').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                register();
+            }
+        });
+
+        // عرض نافذة المزامنة
+        function showSync() {
+            // تحميل الرابط المحفوظ
+            const savedUrl = localStorage.getItem('sheetUrl_' + currentUser);
+            if (savedUrl) {
+                document.getElementById('sheetUrl').value = savedUrl;
+            }
+            document.getElementById('syncOverlay').classList.add('show');
+        }
+
+        // تصدير البيانات إلى CSV لـ Google Sheets
+        // تصدير سريع ومباشر
+        function quickExport() {
+            if (students.length === 0) {
+                showMsg('syncMsg', '❌ لا توجد بيانات للتصدير', 'error');
+                return;
+            }
+
+            showMsg('syncMsg', '⏳ جاري تجهيز الملف...', 'info');
+
+            // إنشاء CSV
+            const headers = ['الاسم', 'المرحلة', 'اليوم', 'المنطقة', 'النوع', 'الإجمالي', 'الساعات', 'السعر/ساعة', 'المدفوع', 'الباقي'];
+            let csv = headers.join(',') + '\n';
+            
+            students.forEach(s => {
+                const row = [
+                    s.name,
+                    s.grade,
+                    s.day || '-',
+                    s.area || '-',
+                    s.type,
+                    s.total.toFixed(3),
+                    (s.hours || 0).toFixed(2),
+                    (s.hourPrice || 15).toFixed(3),
+                    s.paid.toFixed(3),
+                    s.remaining.toFixed(3)
+                ];
+                csv += row.map(v => v.toString().includes(',') ? `"${v}"` : v).join(',') + '\n';
+            });
+
+            // إنشاء اسم الملف مع التاريخ والوقت
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
+            const filename = `backup_${currentUser}_${dateStr}_${timeStr}.csv`;
+
+            // تنزيل الملف
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+
+            showMsg('syncMsg', `✅ تم تصدير ${students.length} طالب بنجاح!\n📁 الملف: ${filename}`, 'success');
+            
+            // حفظ تاريخ آخر نسخة احتياطية
+            localStorage.setItem('lastBackup_' + currentUser, now.toISOString());
+        }
+
+        // استيراد سريع ومباشر
+        function quickImport() {
+            if (!confirm('⚠️ تحذير: سيتم استبدال جميع البيانات الحالية بالبيانات من الملف!\n\nهل أنت متأكد؟')) {
+                return;
+            }
+
+            showMsg('syncMsg', '📂 اختر ملف CSV للاستيراد...', 'info');
+
+            // إنشاء input file
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.csv';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) {
+                    showMsg('syncMsg', '❌ لم يتم اختيار ملف', 'error');
+                    return;
+                }
+
+                showMsg('syncMsg', '⏳ جاري قراءة الملف...', 'info');
+
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const csv = event.target.result;
+                        const lines = csv.split('\n').filter(l => l.trim());
+                        
+                        if (lines.length < 2) {
+                            showMsg('syncMsg', '❌ الملف فارغ أو تالف', 'error');
+                            return;
+                        }
+
+                        // قراءة البيانات (تخطي الرأس)
+                        const importedStudents = [];
+                        for (let i = 1; i < lines.length; i++) {
+                            const values = lines[i].split(',').map(v => v.trim().replace(/"/g, ''));
+                            
+                            if (values.length >= 9 && values[0]) {
+                                importedStudents.push({
+                                    name: values[0],
+                                    grade: values[1],
+                                    day: values[2] === '-' ? '' : values[2],
+                                    area: values[3] === '-' ? '' : values[3],
+                                    type: values[4],
+                                    total: parseFloat(values[5]) || 0,
+                                    hours: parseFloat(values[6]) || 0,
+                                    hourPrice: parseFloat(values[7]) || 15,
+                                    paid: parseFloat(values[8]) || 0,
+                                    remaining: parseFloat(values[9]) || 0
+                                });
+                            }
+                        }
+
+                        if (importedStudents.length === 0) {
+                            showMsg('syncMsg', '❌ لم يتم العثور على بيانات صالحة في الملف', 'error');
+                            return;
+                        }
+
+                        // استبدال البيانات
+                        students = importedStudents;
+                        saveStudents();
+
+                        showMsg('syncMsg', `✅ تم استيراد ${students.length} طالب بنجاح!\n\n📊 البيانات محدثة الآن`, 'success');
+                        
+                        setTimeout(() => {
+                            document.getElementById('syncOverlay').classList.remove('show');
+                            // تحديث العرض إذا كانت نافذة الاستعلام مفتوحة
+                            if (document.getElementById('queryOverlay').classList.contains('show')) {
+                                showQuery();
+                            }
+                        }, 2500);
+
+                    } catch (error) {
+                        console.error('خطأ في الاستيراد:', error);
+                        showMsg('syncMsg', '❌ خطأ في قراءة الملف - تأكد من صحة الملف', 'error');
+                    }
+                };
+                
+                reader.readAsText(file, 'UTF-8');
+            };
+            
+            input.click();
+        }
+
+        // عرض تاريخ آخر نسخة احتياطية
+        function showLastBackupDate() {
+            const lastBackup = localStorage.getItem('lastBackup_' + currentUser);
+            if (lastBackup) {
+                const date = new Date(lastBackup);
+                const dateStr = date.toLocaleDateString('ar-EG');
+                const timeStr = date.toLocaleTimeString('ar-EG');
+                return `آخر نسخة احتياطية: ${dateStr} ${timeStr}`;
+            }
+            return 'لم يتم عمل نسخة احتياطية بعد';
+        }
+
+        console.log('التطبيق جاهز');
+
+        // التحميل التلقائي للبيانات المحفوظة عند فتح الصفحة
+        window.addEventListener('load', function() {
+            const rememberedUser = localStorage.getItem('rememberedUser');
+            const rememberedPass = localStorage.getItem('rememberedPass');
+            const rememberedName = localStorage.getItem('rememberedName');
+            
+            if (rememberedUser && rememberedPass) {
+                // ملء الحقول
+                document.getElementById('user').value = rememberedUser;
+                document.getElementById('pass').value = rememberedPass;
+                document.getElementById('rememberMe').checked = true;
+                
+                // تسجيل دخول تلقائي
+                console.log('دخول تلقائي باستخدام البيانات المحفوظة');
+                currentUser = rememberedUser;
+                document.getElementById('userName').textContent = rememberedName || rememberedUser;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainScreen').style.display = 'block';
+                loadStudents();
+            }
+        });
+
+        // دعم زر الرجوع في الموبايل
+        let overlayStack = [];
+
+        // تتبع فتح النوافذ
+        function trackOverlay(overlayId) {
+            overlayStack.push(overlayId);
+            console.log('فتح نافذة:', overlayId, 'Stack:', overlayStack);
+        }
+
+        // إغلاق آخر نافذة مفتوحة
+        function closeLastOverlay() {
+            if (overlayStack.length > 0) {
+                const lastOverlay = overlayStack.pop();
+                const overlay = document.getElementById(lastOverlay);
+                if (overlay) {
+                    overlay.classList.remove('show');
+                    console.log('إغلاق نافذة:', lastOverlay);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // تحديث دوال showAdd, showPay, إلخ لتتبع النوافذ
+        const originalShowAdd = showAdd;
+        showAdd = function() {
+            originalShowAdd();
+            trackOverlay('addOverlay');
+        };
+
+        const originalShowPay = showPay;
+        showPay = function() {
+            originalShowPay();
+            trackOverlay('payOverlay');
+        };
+
+        const originalShowHours = showHours;
+        showHours = function() {
+            originalShowHours();
+            trackOverlay('hoursOverlay');
+        };
+
+        const originalShowQuery = showQuery;
+        showQuery = function() {
+            originalShowQuery();
+            trackOverlay('queryOverlay');
+        };
+
+        const originalShowSync = showSync;
+        showSync = function() {
+            originalShowSync();
+            trackOverlay('syncOverlay');
+        };
+
+        // إضافة مستمع لحدث popstate (زر الرجوع)
+        window.addEventListener('popstate', function(event) {
+            if (closeLastOverlay()) {
+                // تم إغلاق نافذة، نمنع الرجوع الافتراضي
+                history.pushState(null, '', window.location.href);
+            }
+        });
+
+        // إضافة حالة أولية للتاريخ
+        history.pushState(null, '', window.location.href);
+
+        // إزالة النافذة من المكدس عند الإغلاق بالضغط على الخلفية
+        document.querySelectorAll('.overlay').forEach(overlay => {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    const overlayId = this.id;
+                    const index = overlayStack.indexOf(overlayId);
+                    if (index > -1) {
+                        overlayStack.splice(index, 1);
+                        console.log('إزالة من المكدس:', overlayId);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
